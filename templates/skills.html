@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block content %}
+<div class="row g-3"><div class="col-lg-4"><div class="card p-3"><h5>Add a skill</h5>
+<form method="post">{{ csrf() }}
+<input class="form-control mb-2" name="name" placeholder="Skill name (custom allowed)" required maxlength="60">
+<select class="form-select mb-2" name="category">{% for c in cats %}<option>{{ c }}</option>{% endfor %}</select>
+<select class="form-select mb-2" name="kind"><option value="teach">I can teach</option><option value="learn">I want to learn</option></select>
+<select class="form-select mb-3" name="level">{% for l in levels %}<option>{{ l }}</option>{% endfor %}</select>
+<button class="btn btn-primary w-100">Add</button></form></div></div>
+{% for kind, title in [('teach','Skills I can teach'),('learn','Skills I want to learn')] %}
+<div class="col-lg-4"><div class="card p-3"><h5>{{ title }}</h5>
+{% for s in g.user.skills if s.kind == kind %}
+<div class="d-flex justify-content-between border-bottom py-2"><span>{{ s.skill.name }} <small class="text-muted">{{ s.level }} · {{ s.skill.category }}</small></span>
+<form method="post" action="{{ url_for('delete_skill', uid=s.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i></button></form></div>
+{% else %}<p class="text-muted mb-0">Nothing added yet.</p>{% endfor %}</div></div>{% endfor %}</div>
+{% endblock %}

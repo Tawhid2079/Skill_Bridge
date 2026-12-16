@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block content %}
+<div class="row g-3"><div class="col-lg-6"><div class="card p-3"><h5>Received</h5>
+{% for r in inc %}<div class="border-bottom py-2"><b>{{ r.sender.name }}</b> → {{ r.skill.name }} <span class="badge bg-secondary">{{ r.status }}</span>
+{% if r.message %}<br><small class="text-muted">{{ r.message }}</small>{% endif %}
+{% if r.status == 'accepted' %}<a class="btn btn-sm btn-success ms-2" href="{{ url_for('chat', uid=r.sender_id) }}">Message</a>{% endif %}{% if r.status == 'pending' %}<br>
+<form method="post" action="{{ url_for('respond', rid=r.id, action='accept') }}" class="d-inline">{{ csrf() }}<button class="btn btn-sm btn-success">Accept</button></form>
+<form method="post" action="{{ url_for('respond', rid=r.id, action='reject') }}" class="d-inline">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Reject</button></form>{% endif %}</div>
+{% else %}<p class="text-muted mb-0">No requests received.</p>{% endfor %}</div></div>
+<div class="col-lg-6"><div class="card p-3"><h5>Sent</h5>
+{% for r in out %}<div class="border-bottom py-2">To <b>{{ r.receiver.name }}</b> → {{ r.skill.name }} <span class="badge bg-secondary">{{ r.status }}</span>
+{% if r.status == 'accepted' %}<a class="btn btn-sm btn-success ms-2" href="{{ url_for('chat', uid=r.receiver_id) }}">Message</a>{% endif %}{% if r.status == 'pending' %}<form method="post" action="{{ url_for('respond', rid=r.id, action='cancel') }}" class="d-inline">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">Cancel</button></form>{% endif %}</div>
+{% else %}<p class="text-muted mb-0">No requests sent. <a href="{{ url_for('browse') }}">Find skills</a>.</p>{% endfor %}</div></div></div>
+{% endblock %}

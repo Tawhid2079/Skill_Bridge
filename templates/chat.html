@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block content %}
+<div class="card p-3 mb-3"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+<div><h5 class="mb-0"><a href="{{ url_for('profile', uid=other.id) }}">{{ other.name }}</a></h5>
+<small class="text-muted"><i class="fa fa-phone"></i> {{ other.phone or 'No phone number added' }}</small></div>
+<a class="btn btn-outline-primary" target="_blank" rel="noopener" href="https://meet.google.com/new"><i class="fa fa-video"></i> Create Google Meet</a></div>
+<form method="post" class="row g-2 mt-2">{{ csrf() }}<input type="hidden" name="kind" value="meet">
+<div class="col-md-9"><input name="body" class="form-control" placeholder="Paste the Meet link, e.g. https://meet.google.com/abc-defg-hij" required></div>
+<div class="col-md-3"><button class="btn btn-primary w-100">Share link</button></div></form>
+<small class="text-muted mt-1">Create a meeting with the button, copy its link, paste it here. Only {{ other.name }} can see it.</small></div>
+<div class="card p-3" style="height:50vh;overflow-y:auto" id="box">
+{% for m in msgs %}<div class="d-flex {{ 'justify-content-end' if m.sender_id == g.user.id }} mb-2"><div class="p-2 rounded {{ 'bg-primary text-white' if m.sender_id == g.user.id else 'bg-light' }}" style="max-width:75%">
+{% if m.kind == 'meet' %}<i class="fa fa-video"></i> Google Meet<br><a class="btn btn-sm btn-success mt-1" target="_blank" rel="noopener" href="{{ m.body }}">Join Meeting</a>
+{% else %}{{ m.body }}{% endif %}<br><small class="opacity-75">{{ m.created.strftime('%d %b %H:%M') }} UTC</small></div></div>
+{% else %}<p class="text-muted text-center my-auto">No messages yet. Say hello!</p>{% endfor %}</div>
+<form method="post" class="d-flex gap-2 mt-3">{{ csrf() }}<input name="body" class="form-control" placeholder="Type a message" maxlength="1000" required autofocus><button class="btn btn-primary"><i class="fa fa-paper-plane"></i></button></form>
+<script>var b=document.getElementById('box');b.scrollTop=b.scrollHeight;</script>
+{% endblock %}

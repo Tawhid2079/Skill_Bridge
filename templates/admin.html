@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block content %}
+<h3>Admin Dashboard <small class="text-muted fs-6">{{ g.user.name }} · {{ 'Super Admin' if g.user.role == 'superadmin' else 'Admin' }}</small></h3>
+<div class="row g-3 my-1">{% for k, v in stats.items() %}<div class="col-6 col-md-2"><div class="card p-3"><div class="stat">{{ v }}</div><small>{{ k }}</small></div></div>{% endfor %}</div>
+<div class="row g-3"><div class="col-lg-5"><div class="card p-3"><h5>Popular skills</h5><canvas id="pop" height="200"></canvas></div>
+<div class="card p-3 mt-3"><h5>Audit log</h5>{% for l in logs %}<small>{{ l.created.strftime('%d %b %H:%M') }} · {{ l.admin.name }}: {{ l.action }}</small><br>{% else %}<small class="text-muted">No actions yet.</small>{% endfor %}</div></div>
+<div class="col-lg-7"><div class="card p-3"><h5>Users</h5>
+<form class="d-flex gap-2 mb-2"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name or email"><button class="btn btn-primary">Search</button></form>
+<div class="table-responsive"><table class="table align-middle"><tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr>
+{% for u in users %}<tr><td><a href="{{ url_for('profile', uid=u.id) }}">{{ u.name }}</a></td><td>{{ u.email }}</td>
+<td><span class="badge bg-{{ 'success' if u.status == 'active' else 'danger' }}">{{ u.status }}</span></td><td class="text-nowrap">
+{% if u.status == 'active' %}<form method="post" action="{{ url_for('admin_user', uid=u.id, action='suspend') }}" class="d-inline">{{ csrf() }}<button class="btn btn-sm btn-warning">Suspend</button></form>
+{% else %}<form method="post" action="{{ url_for('admin_user', uid=u.id, action='activate') }}" class="d-inline">{{ csrf() }}<button class="btn btn-sm btn-success">Reactivate</button></form>{% endif %}
+{% if g.user.role == 'superadmin' %}<form method="post" action="{{ url_for('admin_user', uid=u.id, action='delete') }}" class="d-inline" onsubmit="return confirm('Delete this account permanently?')">{{ csrf() }}<button class="btn btn-sm btn-danger">Delete</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No users found.</td></tr>{% endfor %}</table></div></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>const d={{ pop|tojson }};new Chart(document.getElementById('pop'),{type:'bar',data:{labels:d.map(x=>x[0]),datasets:[{label:'Teachers',data:d.map(x=>x[1]),backgroundColor:'#2563eb'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});</script>{% endblock %}

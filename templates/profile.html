@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block content %}
+<div class="card p-4"><h3>{{ u.name }}</h3><p class="text-muted mb-1"><i class="fa fa-location-dot"></i> {{ u.location or 'Location not set' }}</p>
+{% if mine %}<form method="post">{{ csrf() }}
+<input class="form-control mb-2" name="location" value="{{ u.location }}" placeholder="Location" maxlength="80">
+<input class="form-control mb-2" name="phone" value="{{ u.phone }}" placeholder="Phone, e.g. +8801XXXXXXXXX" maxlength="20">
+<small class="text-muted d-block mb-2">Your number is shown only to your chat partners.</small>
+<textarea class="form-control mb-2" name="bio" rows="3" placeholder="Short bio" maxlength="500">{{ u.bio }}</textarea>
+<button class="btn btn-primary">Save profile</button></form>
+{% else %}<p class="text-muted"><i class="fa fa-phone"></i> {% if show_phone %}{{ u.phone or 'No phone number added' }}{% else %}Visible after you become exchange partners{% endif %}</p>
+<p>{{ u.bio or 'No bio yet.' }}</p>
+{% if chat_ok %}<a class="btn btn-success" href="{{ url_for('chat', uid=u.id) }}"><i class="fa fa-comment"></i> Message / Google Meet</a>{% endif %}{% endif %}
+<hr><b>Can teach:</b> {{ u.names('teach')|sort|join(', ') or '-' }}<br><b>Wants to learn:</b> {{ u.names('learn')|sort|join(', ') or '-' }}</div>
+<div class="content-panel mt-4"><div class="d-flex justify-content-between align-items-center mb-3"><div><span class="eyebrow">CREATOR CHANNEL</span><h4 class="mb-0">Videos by {{ u.name }}</h4></div>{% if mine %}<a class="btn btn-primary btn-sm" href="{{ url_for('upload_video') }}"><i class="fa fa-upload me-1"></i>Upload</a>{% endif %}</div>
+{% if u.videos %}<div class="video-grid">{% for v in u.videos|sort(attribute='created', reverse=true) %}<article class="video-card"><a class="video-thumb" href="{{ url_for('watch_video', video_id=v.id) }}"><video muted preload="metadata"><source src="{{ url_for('static', filename='uploads/videos/' ~ v.filename) }}#t=1"></video><span class="play-overlay"><i class="fa fa-play"></i></span></a><div class="video-card-body"><a class="video-title" href="{{ url_for('watch_video', video_id=v.id) }}">{{ v.title }}</a><div class="video-meta"><span>{{ v.category }}</span><span>{{ v.views }} views</span></div></div></article>{% endfor %}</div>{% else %}<p class="text-muted mb-0">No videos uploaded yet.</p>{% endif %}</div>
+{% endblock %}
